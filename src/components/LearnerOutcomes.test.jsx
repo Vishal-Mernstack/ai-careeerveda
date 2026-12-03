@@ -7,7 +7,7 @@
 // array index, so the ordering the API returns cannot rotate who is featured.
 
 import {describe, it, expect} from "vitest";
-import {render, screen, within} from "@testing-library/react";
+import {fireEvent, render, screen, within} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 
 import LearnerOutcomes from "./LearnerOutcomes";
@@ -72,6 +72,48 @@ describe("LearnerOutcomes", () => {
 
     const featured = container.querySelector(".learner-story--featured");
     expect(featured.textContent).toContain("Syed Arif");
+  });
+
+  it("opens the clicked story in place with the original quote and restores the wall", () => {
+    const {container} = renderStories({reviews: FULL_REVIEWS, stats: STATS});
+    const scoped = within(container);
+    const wall = container.querySelector(".learner-wall");
+    const trigger = scoped.getByRole("button", {name: "Read full story from Syed Arif"});
+    fireEvent.click(trigger);
+    const panel = scoped.getByRole("region", {name: "Syed Arif"});
+    expect(wall.hidden).toBe(true);
+    expect(panel.parentElement.parentElement).toBe(wall.parentElement);
+    expect(within(panel).getByText("Built strategic product thinking.")).toBeDefined();
+    expect(within(panel).getByText("Product Manager")).toBeDefined();
+    expect(within(panel).getByText("Razorpay")).toBeDefined();
+    expect(document.activeElement).toBe(within(panel).getByRole("heading", {name: "Syed Arif"}));
+    fireEvent.click(within(panel).getByRole("button", {name: "Close learner story"}));
+    expect(wall.hidden).toBe(false);
+    expect(scoped.queryByRole("region", {name: "Syed Arif"})).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("switches stories in the same panel and Escape restores the selected card", () => {
+    const {container} = renderStories({reviews: FULL_REVIEWS, stats: STATS});
+    const scoped = within(container);
+    fireEvent.click(scoped.getByRole("button", {name: "Read full story from Anant Shiva"}));
+    const original = scoped.getByRole("region", {name: "Anant Shiva"});
+    fireEvent.click(within(original).getByRole("button", {name: "Himani Tamta"}));
+    const next = scoped.getByRole("region", {name: "Himani Tamta"});
+    expect(within(next).getByText("Built a strong foundation.")).toBeDefined();
+    expect(within(next).getByRole("button", {name: "Himani Tamta"}).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(next, {key: "Escape"});
+    expect(container.querySelector(".learner-wall").hidden).toBe(false);
+    expect(document.activeElement).toBe(scoped.getByRole("button", {name: "Read full story from Himani Tamta"}));
+  });
+
+  it("supports a single story without switch controls and missing statistics", () => {
+    const {container} = renderStories({reviews: [REVIEW]});
+    const scoped = within(container);
+    fireEvent.click(scoped.getByRole("button", {name: "Read full story from Syed Arif"}));
+    const panel = scoped.getByRole("region", {name: "Syed Arif"});
+    expect(within(panel).queryByRole("button", {name: "Syed Arif"})).toBeNull();
+    expect(within(panel).getByText("Great program.")).toBeDefined();
   });
 
   it("keeps the company separate from the job title on a card", () => {
