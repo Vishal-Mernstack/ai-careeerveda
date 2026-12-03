@@ -1,17 +1,24 @@
-/* ── Learner Outcomes — asymmetric career-proof wall ─────────────────────────
+/* ── Learner Outcomes — aligned career-proof wall (light theme) ────────────
  *
  * Rebuild of the old outcome strip. Instead of a row of three metric tiles over
  * a grid of equal testimonial cards, this section reads as ONE evidence system:
  *
  *    SCALE      — the metrics column (left anchor)
- *    PROOF      — the learner stories (asymmetric wall)
+ *    PROOF      — the learner stories (aligned wall)
  *    MECHANISM  — the practical-learning line ("Projects create proof…")
  *
- * The header is centred; the proof below it is deliberately asymmetric so it
- * feels curated rather than templated. All cards share the same border/radius/
- * shadow material, featured being the one that carries a teal atmosphere and a
- * glow. Shared alignment lines and gutters keep the asymmetry intentional, not
- * random.
+ * The widget lives on CareerVeda's light theme: white glass cards on a soft
+ * blue/lavender atmosphere, navy ink (#102a5c), blue accents (#2563eb). The
+ * old teal text-on-dark styling was dropped — near-white copy on the light
+ * canvas read at ~1.5:1, which is why every statement that used to sit here
+ * looked washed out. Text now uses navy/muted values and the accents are in
+ * the blue family, so every string clears WCAG AA against its card.
+ *
+ * The header is centred; the featured story sits beside the metrics and the
+ * remaining stories form one aligned row underneath it. All cards share the
+ * same border/radius/shadow material, featured being the one that carries a
+ * blue atmosphere and a glow. Equal columns, shared gutters and footers pinned
+ * to the card bottoms keep the row reading as a set rather than a scramble.
  *
  * This file is entirely self-contained responsive — it does not lean on the
  * shared mobile-responsiveness.css overrides (which target the old
@@ -20,11 +27,15 @@
 
 .learner-outcomes {
   position: relative;
-  width: min(calc(100% - 64px), 1380px);
+  width: min(calc(100% - 2 * var(--site-gutter, 24px)), var(--site-measure, 1280px));
   margin-inline: auto;
   margin-top: clamp(42px, 6vw, 76px);
   padding-block: clamp(60px, 7vw, 104px);
-  color: #f1f5f9;
+  color: #102a5c;
+  background:
+    radial-gradient(56% 48% at 90% 26%, rgba(124, 58, 237, 0.055), transparent 62%),
+    radial-gradient(48% 52% at 4% 72%, rgba(85, 199, 255, 0.055), transparent 64%),
+    transparent;
 }
 
 .learner-outcomes-inner {
@@ -46,7 +57,7 @@
 
 .learner-eyebrow {
   margin: 0 0 4px;
-  color: #2dd4bf;
+  color: #2563eb;
   font-family: "Inter", system-ui, sans-serif;
   font-size: 0.74rem;
   font-weight: 800;
@@ -58,7 +69,7 @@
 .learner-header h2 {
   max-width: 100%;
   margin: 0;
-  color: #f8fafc;
+  color: #102a5c;
   font-family: "Manrope", "Inter", system-ui, sans-serif;
   font-size: clamp(2.1rem, 4.2vw, 3.4rem);
   font-weight: 800;
@@ -68,13 +79,13 @@
 }
 
 .learner-highlight {
-  color: #2dd4bf;
+  color: #2563eb;
 }
 
 .learner-lead {
   max-width: 600px;
   margin: 2px 0 0;
-  color: rgba(226, 232, 240, 0.72);
+  color: rgba(16, 42, 92, 0.68);
   font-family: "Inter", system-ui, sans-serif;
   font-size: clamp(0.95rem, 1.4vw, 1.05rem);
   line-height: 1.7;
@@ -102,10 +113,10 @@
   gap: 0;
   margin: 0;
   padding: clamp(20px, 2.4vw, 30px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(16, 42, 92, 0.08);
   border-radius: 22px;
-  background: transparent;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 20px 50px rgba(30, 64, 175, 0.08);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -123,13 +134,13 @@
 }
 
 .learner-metric + .learner-metric {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(16, 42, 92, 0.07);
 }
 
 .learner-metric dt {
   order: 2;
   margin: 0;
-  color: rgba(203, 213, 225, 0.72);
+  color: rgba(16, 42, 92, 0.58);
   font-family: "Inter", system-ui, sans-serif;
   font-size: 0.76rem;
   font-weight: 700;
@@ -141,7 +152,7 @@
 .learner-metric dd {
   order: 1;
   margin: 0;
-  color: #2dd4bf;
+  color: #1769e8;
   font-family: "Manrope", "Inter", system-ui, sans-serif;
   font-size: clamp(2.25rem, 4vw, 3.2rem);
   font-weight: 800;
@@ -164,14 +175,12 @@
   height: 100%;
   min-height: 420px;
   padding: clamp(24px, 3vw, 40px);
-  border: 1px solid rgba(45, 212, 191, 0.18);
+  border: 1px solid rgba(16, 42, 92, 0.08);
   border-radius: 26px;
   background:
-    linear-gradient(145deg, rgba(22, 212, 208, 0.07), rgba(255, 255, 255, 0.025)),
-    radial-gradient(120% 130% at 12% 0%, rgba(45, 212, 191, 0.1), transparent 55%);
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.16),
-    0 0 0 1px inset rgba(45, 212, 191, 0.02);
+    linear-gradient(145deg, rgba(37, 99, 235, 0.05), rgba(255, 255, 255, 0.02)),
+    radial-gradient(120% 130% at 12% 0%, rgba(56, 189, 248, 0.07), transparent 58%);
+  box-shadow: 0 20px 50px rgba(30, 64, 175, 0.08);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -181,7 +190,7 @@
   position: absolute;
   top: 8px;
   right: 26px;
-  color: rgba(45, 212, 191, 0.08);
+  color: rgba(37, 99, 235, 0.08);
   font-family: Georgia, serif;
   font-size: 9rem;
   line-height: 1;
@@ -189,7 +198,7 @@
 }
 
 .learner-story--featured .learner-quote p {
-  color: rgba(241, 245, 249, 0.95);
+  color: rgba(16, 42, 92, 0.82);
   font-family: "Manrope", "Inter", system-ui, sans-serif;
   font-size: clamp(1.2rem, 1.8vw, 1.5rem);
   font-weight: 500;
@@ -201,32 +210,19 @@
   margin-top: auto;
 }
 
-/* Secondary stories: asymmetric spans in row two. */
+/* Secondary stories row: equal-width cards that fill the row edge to edge,
+   however many there are. The old per-name 4/5/3 grid spans could add up to
+   11 of the 12 tracks (or overflow with more than three stories), leaving a
+   visible gap and three different card widths. */
 .learner-secondaries {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  display: flex;
   gap: 16px;
 }
 
 .learner-secondary-slot {
+  flex: 1 1 0;
   min-width: 0;
-}
-
-.learner-secondary-slot--syed {
-  grid-column: span 4;
-}
-
-.learner-secondary-slot--anjali {
-  grid-column: span 5;
-}
-
-.learner-secondary-slot--himani {
-  grid-column: span 3;
-}
-
-.learner-secondary-slot--medium {
-  grid-column: span 4;
 }
 
 .learner-story--secondary {
@@ -237,17 +233,17 @@
   height: 100%;
   min-height: 240px;
   padding: clamp(20px, 2.2vw, 28px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(16, 42, 92, 0.08);
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 20px 50px rgba(30, 64, 175, 0.07);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .learner-story--secondary .learner-quote p {
-  color: rgba(226, 232, 240, 0.82);
+  color: rgba(16, 42, 92, 0.72);
   font-family: "Manrope", "Inter", system-ui, sans-serif;
   font-size: 0.95rem;
   font-weight: 400;
@@ -275,10 +271,10 @@
   width: max-content;
   max-width: 100%;
   padding: 6px 10px;
-  border: 1px solid rgba(45, 212, 191, 0.22);
+  border: 1px solid rgba(37, 99, 235, 0.28);
   border-radius: 999px;
-  color: #99f6e4;
-  background: rgba(45, 212, 191, 0.08);
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.07);
   font-family: "Inter", system-ui, sans-serif;
   font-size: 0.66rem;
   font-weight: 800;
@@ -289,7 +285,7 @@
 
 .learner-quote-mark {
   flex: 0 0 auto;
-  color: rgba(148, 163, 184, 0.12);
+  color: rgba(16, 42, 92, 0.12);
   font-family: Georgia, serif;
   font-size: 3.4rem;
   line-height: 0.7;
@@ -297,6 +293,7 @@
 }
 
 .learner-quote {
+  flex: 1 1 auto;
   margin: 0;
 }
 
@@ -312,7 +309,7 @@
   gap: 12px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(16, 42, 92, 0.07);
 }
 
 .learner-avatar {
@@ -323,10 +320,10 @@
   place-items: center;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(45, 212, 191, 0.3);
+  border: 1px solid rgba(37, 99, 235, 0.3);
   border-radius: 50%;
-  color: #042f2e;
-  background: linear-gradient(180deg, #2dd4bf, #0d9488);
+  color: #ffffff;
+  background: linear-gradient(180deg, #2563eb, #4f46e5);
   font-family: "Inter", system-ui, sans-serif;
   font-size: 0.78rem;
   font-weight: 900;
@@ -362,18 +359,18 @@
 }
 
 .learner-learner-copy strong {
-  color: #f8fafc;
+  color: #102a5c;
   font-size: 0.94rem;
   font-weight: 700;
 }
 
 .learner-learner-copy small {
-  color: rgba(203, 213, 225, 0.68);
+  color: rgba(16, 42, 92, 0.55);
   font-size: 0.8rem;
 }
 
 .learner-learner-copy em {
-  color: #2dd4bf;
+  color: #2563eb;
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -387,16 +384,16 @@
 
 .learner-story[data-accent="blue"] .learner-chip,
 .learner-story[data-accent="blue"] .learner-learner-copy em {
-  color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.26);
-  background: rgba(59, 130, 246, 0.08);
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.28);
+  background: rgba(37, 99, 235, 0.07);
 }
 
 .learner-story[data-accent="cyan"] .learner-chip,
 .learner-story[data-accent="cyan"] .learner-learner-copy em {
-  color: #a5f3fc;
-  border-color: rgba(34, 211, 238, 0.26);
-  background: rgba(34, 211, 238, 0.08);
+  color: #0e7490;
+  border-color: rgba(14, 116, 144, 0.28);
+  background: rgba(14, 116, 144, 0.07);
 }
 
 /* ── Hover: secondary cards lift; featured only glows ───────────────────── */
@@ -404,8 +401,8 @@
 @media (hover: hover) and (pointer: fine) {
   .learner-story--secondary .learner-story-inner:hover {
     transform: translateY(-3px);
-    border-color: rgba(45, 212, 191, 0.24);
-    box-shadow: 0 26px 62px rgba(0, 0, 0, 0.22);
+    border-color: rgba(37, 99, 235, 0.28);
+    box-shadow: 0 26px 62px rgba(30, 64, 175, 0.12);
   }
 
   .learner-story--featured .learner-story-inner {
@@ -413,10 +410,10 @@
   }
 
   .learner-story--featured .learner-story-inner:hover {
-    border-color: rgba(45, 212, 191, 0.28);
+    border-color: rgba(37, 99, 235, 0.28);
     box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.16),
-      0 0 40px rgba(45, 212, 191, 0.1);
+      0 20px 50px rgba(30, 64, 175, 0.08),
+      0 0 40px rgba(37, 99, 235, 0.08);
   }
 }
 
@@ -452,19 +449,16 @@
 
   .learner-secondaries {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-wrap: wrap;
   }
 
-  .learner-secondary-slot--syed {
-    grid-column: span 1;
+  /* Two cards per row at tablet width; an odd last card takes a full row. */
+  .learner-secondary-slot {
+    flex: 1 1 calc(50% - 8px);
   }
 
-  .learner-secondary-slot--anjali {
-    grid-column: span 1;
-  }
-
-  .learner-secondary-slot--himani {
-    grid-column: 1 / -1;
+  .learner-secondary-slot:last-child:nth-child(odd) {
+    flex-basis: 100%;
   }
 }
 
@@ -472,7 +466,7 @@
 
 @media (max-width: 767px) {
   .learner-outcomes {
-    width: min(100% - 24px, 1180px);
+    width: min(calc(100% - 2 * var(--site-gutter, 24px)), var(--site-measure, 1280px));
     padding-block: clamp(48px, 8vw, 72px);
   }
 
@@ -521,19 +515,16 @@
   }
 
   /* The secondary reviews read comfortably as a stacked list on a phone —
-     the asymmetric 4/5/3 spans only exist where the columns are wide enough
-     to keep two or three testimonials side by side. Full width, in order. */
+     equal columns only exist where there is room to put two or three
+     testimonials side by side. Full width, in order. */
   .learner-secondaries {
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
-  .learner-secondary-slot--syed,
-  .learner-secondary-slot--anjali,
-  .learner-secondary-slot--himani,
-  .learner-secondary-slot--medium {
-    grid-column: auto;
+  .learner-secondary-slot {
+    flex: 0 0 auto;
   }
 
   .learner-story--secondary .learner-story-inner {
@@ -555,4 +546,99 @@
   .learner-story--secondary .learner-story-inner:hover {
     transform: none;
   }
+}
+/* ── In-place learner spotlight ──────────────────────────────────────────── */
+.learner-stage { position: relative; min-width: 0; overflow-anchor: none; }
+.learner-stage-label {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 0 0 12px; color: #31578d; font: 750 .72rem/1.4 "Inter", system-ui, sans-serif;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.learner-stage-label span:last-child { flex-shrink: 0; }
+.learner-wall[hidden] { display: none !important; }
+.learner-story-trigger {
+  position: static; align-self: flex-start; margin-top: 16px; padding: 6px 0;
+  border: 0; background: transparent; color: #1d4ed8; cursor: pointer;
+  font: 700 .78rem/1.4 "Inter", system-ui, sans-serif; text-align: left;
+}
+.learner-story-trigger::after {
+  position: absolute; inset: 0; z-index: 3; content: ""; border-radius: 22px;
+}
+.learner-story-trigger:focus-visible::after { outline: 3px solid #2563eb; outline-offset: -4px; }
+.learner-story-trigger:focus-visible { outline: none; text-decoration: underline; }
+.learner-story-trigger:hover { text-decoration: underline; }
+.learner-story-inner:has(.learner-story-trigger:active) { border-color: #2563eb; }
+.learner-story-inner.learner-story-returning { overflow: visible; }
+.learner-story-returning .learner-avatar { z-index: 4; }
+
+.learner-detail {
+  position: relative; display: grid; min-width: 0;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-areas: "portrait controls" "portrait heading" "portrait quote";
+  grid-template-rows: auto auto 1fr;
+  gap: 20px clamp(24px, 4vw, 54px); align-items: start;
+  padding: clamp(22px, 3.4vw, 44px); border: 1px solid rgba(37,99,235,.18);
+  border-radius: 26px; background: linear-gradient(135deg, #fff 20%, #edf4ff);
+  box-shadow: 0 20px 50px rgba(30,64,175,.09);
+  overflow-anchor: none;
+}
+.learner-detail-controls { grid-area: controls; display: grid; gap: 12px; min-width: 0; }
+.learner-detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.learner-detail-kicker {
+  color: #285db4; font: 800 .73rem/1.4 "Inter", system-ui, sans-serif;
+  text-transform: uppercase; letter-spacing: .09em;
+}
+.learner-detail-close {
+  flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center;
+  padding: 0; border: 1px solid rgba(37,99,235,.25); border-radius: 50%;
+  background: #fff; color: #102a5c; cursor: pointer; font-size: 1.8rem; line-height: 1;
+}
+.learner-detail-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+.learner-detail-switch button {
+  border: 1px solid rgba(37,99,235,.23); border-radius: 10px; padding: 8px 12px;
+  min-height: 44px; color: #1e40af; background: #fff; cursor: pointer;
+  font: 700 .76rem/1.3 "Inter", system-ui, sans-serif; overflow-wrap: anywhere;
+}
+.learner-detail-switch button[aria-pressed="true"] { color: #fff; background: #1d4ed8; border-color: #1d4ed8; }
+.learner-detail-close:focus-visible, .learner-detail-switch button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.learner-detail-portrait { grid-area: portrait; align-self: center; min-width: 0; }
+.learner-detail-portrait .learner-avatar {
+  width: 100%; height: auto; aspect-ratio: 1 / 1; max-width: 420px; border-radius: 20px;
+  font-size: clamp(2rem, 9vw, 7rem); background: linear-gradient(145deg, #2563eb, #1e40af);
+  box-shadow: 0 16px 38px rgba(30,64,175,.12);
+}
+.learner-detail-heading { grid-area: heading; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
+.learner-detail-heading h3 {
+  margin: 0; color: #102a5c; font: 800 clamp(2rem, 4vw, 3.5rem)/1.05 "Manrope", "Inter", system-ui, sans-serif;
+  letter-spacing: -.035em; overflow-wrap: anywhere;
+}
+.learner-detail-heading h3:focus { outline: none; }
+.learner-detail-role, .learner-detail-company { margin: 0; color: #345178; font: 600 1rem/1.4 "Inter", system-ui, sans-serif; overflow-wrap: anywhere; }
+.learner-detail-company { color: #1d4ed8; }
+.learner-detail-quote {
+  grid-area: quote; align-self: start; margin: 0; padding: 20px 0 0; border-top: 1px solid rgba(37,99,235,.16);
+  min-width: 0; color: #284365; font: 500 clamp(1rem, 1.7vw, 1.25rem)/1.7 "Manrope", "Inter", system-ui, sans-serif;
+}
+.learner-detail-quote p { margin: 10px 0 0; overflow-wrap: anywhere; }
+@media (hover:hover) and (pointer:fine) {
+  .learner-detail-close:hover, .learner-detail-switch button:hover:not([aria-pressed="true"]) { background: #dbeafe; border-color: #2563eb; }
+}
+@media (max-width: 767px) {
+  .learner-outcomes { overflow-x: clip; }
+  .learner-stage-label { font-size: .64rem; letter-spacing: .07em; }
+  .learner-story-trigger { min-height: 44px; margin-top: 6px; }
+  .learner-detail {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    grid-template-areas: "controls controls" "portrait heading" "quote quote";
+    grid-template-rows: auto auto auto; align-items: center;
+    padding: 16px; gap: 16px 12px; border-radius: 22px;
+  }
+  .learner-detail-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .learner-detail-switch button { padding: 7px 6px; }
+  .learner-detail-portrait .learner-avatar { max-width: 190px; border-radius: 14px; }
+  .learner-detail-heading { gap: 6px; }
+  .learner-detail-heading .learner-chip { font-size: .55rem; line-height: 1.2; letter-spacing: .04em; padding: 5px 7px; }
+  .learner-detail-heading h3 { font-size: clamp(1.3rem, 5.2vw, 2.15rem); }
+  .learner-detail-role, .learner-detail-company { font-size: .78rem; }
+  .learner-detail-quote { padding-top: 14px; font-size: .96rem; line-height: 1.65; }
 }

@@ -1,3 +1,6 @@
+import {useId, useLayoutEffect, useRef, useState} from "react";
+import {useLenis} from "../lib/smoothScroll";
+import {getAnchorOffset} from "../lib/anchorOffset";
 import {cdnImage} from "../lib/imageCdn";
 import {useCountUp} from "../hooks/useCountUp";
 import {Reveal, StaggerGroup, StaggerItem} from "./motionPrimitives";
@@ -72,17 +75,6 @@ const accentFor = (name, fallback) => {
   return fallback;
 };
 
-// Stable grid-span key per secondary learner: the asymmetric wall gives each
-// known story its own column span, keyed by first name so it survives changes
-// to the record's ordering.
-const slotKey = (name) => {
-  const n = (name || "").toLowerCase();
-  if (n.includes("syed")) return "syed";
-  if (n.includes("anjali")) return "anjali";
-  if (n.includes("himani")) return "himani";
-  return "medium";
-};
-
 const LearnerAvatar = ({src, name, size, eager}) => {
   const initials = getInitials(name);
   return (
@@ -128,7 +120,21 @@ const MetricProof = ({metrics}) => (
   </Reveal>
 );
 
-const SecondaryCard = ({story, accent}) => (
+const StoryTrigger = ({story, panelId, onOpen}) => (
+  <button
+    type="button"
+    className="learner-story-trigger"
+    aria-label={`Read full story from ${story.name}`}
+    aria-expanded={false}
+    aria-controls={panelId}
+    data-story-key={story.key}
+    onClick={(event) => onOpen(story.key, event.currentTarget)}
+  >
+    Read full story <span aria-hidden="true">↗</span>
+  </button>
+);
+
+const SecondaryCard = ({story, accent, panelId, onOpen}) => (
   <StaggerItem as="article" className="learner-story learner-story--secondary" data-accent={accent}>
     <div className="learner-story-inner">
       <div className="learner-card-meta">
@@ -138,6 +144,7 @@ const SecondaryCard = ({story, accent}) => (
       <blockquote className="learner-quote">
         <p>{story.quote}</p>
       </blockquote>
+      <StoryTrigger story={story} panelId={panelId} onOpen={onOpen} />
       <footer className="learner-learner">
         <LearnerAvatar src={story.image} name={story.name} size={AVATAR_WIDTH} />
         <span className="learner-learner-copy">
@@ -149,7 +156,7 @@ const SecondaryCard = ({story, accent}) => (
   </StaggerItem>
 );
 
-const FeaturedCard = ({story, accent}) => (
+const FeaturedCard = ({story, accent, panelId, onOpen}) => (
   <Reveal className="learner-story learner-story--featured" data-accent={accent}>
     <div className="learner-story-inner">
       <div className="learner-card-meta">
@@ -159,6 +166,7 @@ const FeaturedCard = ({story, accent}) => (
       <blockquote className="learner-quote">
         <p>{story.quote}</p>
       </blockquote>
+      <StoryTrigger story={story} panelId={panelId} onOpen={onOpen} />
       <footer className="learner-learner">
         <LearnerAvatar src={story.image} name={story.name} size={FEATURED_AVATAR_WIDTH} eager />
         <span className="learner-learner-copy">
@@ -171,12 +179,78 @@ const FeaturedCard = ({story, accent}) => (
   </Reveal>
 );
 
-const LearnerOutcomes = ({reviews, stats}) => {
-  if (!reviews || reviews.length === 0) return null;
+const EASING = "cubic-bezier(.22,.78,.22,1)";
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const COMPACT = "(max-width: 767px)";
 
-  const stories = reviews.map(([name, role, quote, program, image]) => {
+const animateFrom = (element, from, duration) => {
+  if (!element?.animate || !from?.width || !from?.height) return null;
+  const to = element.getBoundingClientRect();
+  if (!to.width || !to.height) return null;
+  return element.animate([
+    {
+      transformOrigin: "top left",
+      transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width},${from.height / to.height})`,
+      opacity: 0.85,
+    },
+    {transformOrigin: "top left", transform: "none", opacity: 1},
+  ], {duration, easing: EASING});
+};
+
+const StoryDetail = ({story, stories, panelId, panelRef, onSwitch, onClose}) => (
+  <section
+    className="learner-detail"
+    ref={panelRef}
+    aria-labelledby={`${panelId}-name`}
+    data-accent={accentFor(story.name, "teal")}
+  >
+    <header className="learner-detail-controls">
+      <div className="learner-detail-bar">
+        <span className="learner-detail-kicker">Learner spotlight · {String(stories.indexOf(story) + 1).padStart(2, "0")} / {String(stories.length).padStart(2, "0")}</span>
+        <button type="button" className="learner-detail-close" aria-label="Close learner story" onClick={onClose}>×</button>
+      </div>
+      {stories.length > 1 && (
+        <div className="learner-detail-switch" aria-label="Switch learner story">
+          {stories.map((item) => (
+            <button
+              type="button"
+              key={item.key}
+              aria-pressed={item.key === story.key}
+              onClick={() => onSwitch(item.key)}
+            >{item.name}</button>
+          ))}
+        </div>
+      )}
+    </header>
+    <div className="learner-detail-portrait">
+      <LearnerAvatar src={story.image} name={story.name} size={480} eager />
+    </div>
+    <div className="learner-detail-heading">
+      {story.category && <span className="learner-chip">{story.category}</span>}
+      <h3 id={`${panelId}-name`} tabIndex={-1}>{story.name}</h3>
+      {story.title && <p className="learner-detail-role">{story.title}</p>}
+      {story.company && <p className="learner-detail-company">{story.company}</p>}
+    </div>
+    <blockquote className="learner-detail-quote">
+      <span className="learner-detail-kicker">In their own words</span>
+      <p>{story.quote}</p>
+    </blockquote>
+  </section>
+);
+
+const LearnerOutcomes = ({reviews, stats = []}) => {
+  const panelId = `learner-story-${useId()}`;
+  const [selectedKey, setSelectedKey] = useState(null);
+  const lenis = useLenis();
+  const stageRef = useRef(null);
+  const panelRef = useRef(null);
+  const triggerRef = useRef(null);
+  const transitionRef = useRef(null);
+  const animationsRef = useRef([]);
+  const stories = (reviews || []).map(([name, role, quote, program, image]) => {
     const title = role ? titleOf(role) : program;
     return {
+      key: JSON.stringify([name, role, program]),
       name,
       role,
       title,
@@ -190,9 +264,125 @@ const LearnerOutcomes = ({reviews, stats}) => {
 
   const featured = stories.find((s) => s.featured) || stories[0];
   const secondary = stories.filter((s) => s !== featured).slice(0, 3);
+  const visibleStories = featured ? [featured, ...secondary] : [];
+  const selected = visibleStories.find((story) => story.key === selectedKey);
+
+  const stopAnimations = () => {
+    animationsRef.current.forEach((animation) => animation?.cancel());
+    animationsRef.current = [];
+  };
+
+  const openStory = (key, trigger) => {
+    stopAnimations();
+    triggerRef.current = trigger;
+    const avatar = trigger.closest(".learner-story-inner")?.querySelector(".learner-avatar");
+    transitionRef.current = {kind: "open", from: avatar?.getBoundingClientRect()};
+    setSelectedKey(key);
+  };
+
+  const switchStory = (key) => {
+    if (key === selectedKey) return;
+    stopAnimations();
+    // The closing portrait should return to the learner currently being read.
+    triggerRef.current = Array.from(stageRef.current?.querySelectorAll(".learner-story-trigger") || [])
+      .find((button) => button.dataset.storyKey === key) || triggerRef.current;
+    transitionRef.current = {kind: "switch"};
+    setSelectedKey(key);
+  };
+
+  const closeStory = () => {
+    const from = panelRef.current?.querySelector(".learner-avatar")?.getBoundingClientRect();
+    stopAnimations();
+    transitionRef.current = {kind: "close", from};
+    setSelectedKey(null);
+  };
+
+  useLayoutEffect(() => {
+    const transition = transitionRef.current;
+    if (!transition) return undefined;
+    transitionRef.current = null;
+    const reduced = window.matchMedia(REDUCED_MOTION).matches;
+    const compact = window.matchMedia(COMPACT).matches;
+    const remember = (animation) => {
+      if (animation) animationsRef.current.push(animation);
+    };
+
+    // Use the app's existing single Lenis instance, never a second scroll driver.
+    // Desktop stays put when the detail is visible; a lower-row tap may need to
+    // align back to this same stage. Switching between stories never scrolls.
+    const align = (element, detail = false) => {
+      if (!element?.isConnected) return;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const offset = getAnchorOffset(element) + 8;
+      const visible = rect.top >= offset &&
+        (detail ? rect.top < window.innerHeight - (compact ? 220 : 160) : rect.bottom <= window.innerHeight);
+      if (visible) return;
+      const target = Math.max(0, window.scrollY + rect.top - offset);
+      if (lenis && !reduced) lenis.scrollTo(target, {duration: 0.65, easing: (t) => 1 - Math.pow(1 - t, 4)});
+      else window.scrollTo({top: target, behavior: reduced ? "instant" : "smooth"});
+    };
+
+    if (transition.kind === "close") {
+      const trigger = triggerRef.current;
+      if (trigger?.isConnected) {
+        trigger.focus({preventScroll: true});
+        const card = trigger.closest(".learner-story-inner");
+        const avatar = card?.querySelector(".learner-avatar");
+        if (!reduced && avatar) {
+          const animation = animateFrom(avatar, transition.from, compact ? 400 : 540);
+          if (animation) {
+            card.classList.add("learner-story-returning");
+            animation.finished.then(
+              () => card.classList.remove("learner-story-returning"),
+              () => card.classList.remove("learner-story-returning"),
+            );
+            remember(animation);
+          }
+        }
+        align(trigger.closest(".learner-story-inner") || trigger);
+      }
+    } else {
+      const panel = panelRef.current;
+      if (!panel) return undefined;
+      panel.querySelector("h3")?.focus({preventScroll: true});
+      if (!reduced) {
+        const avatar = panel.querySelector(".learner-avatar");
+        const heading = panel.querySelector(".learner-detail-heading");
+        const quote = panel.querySelector(".learner-detail-quote");
+        const duration = compact ? 480 : 680;
+        if (transition.kind === "open") {
+          remember(animateFrom(avatar, transition.from, duration));
+        } else if (avatar?.animate) {
+          remember(avatar.animate([{opacity: 0.4, transform: "scale(.96) translateX(8px)"}, {opacity: 1, transform: "none"}], {duration: 360, easing: EASING}));
+        }
+        if (heading?.animate) remember(heading.animate([
+          {opacity: 0, transform: `translateX(${compact ? 12 : 36}px)`},
+          {opacity: 1, transform: "none"},
+        ], {duration: compact ? 340 : 500, delay: 90, easing: EASING, fill: "backwards"}));
+        if (quote?.animate) remember(quote.animate([
+          {opacity: 0, transform: compact ? "translateY(10px)" : "translateX(36px)"},
+          {opacity: 1, transform: "none"},
+        ], {duration: compact ? 350 : 500, delay: 140, easing: EASING, fill: "backwards"}));
+      }
+      if (transition.kind === "open") align(stageRef.current, true);
+    }
+    return () => {
+      animationsRef.current.forEach((animation) => animation?.cancel());
+      animationsRef.current = [];
+    };
+  }, [selectedKey, lenis]);
+
+  // Hooks run even for an empty server-side or filtered list.
+  if (!featured) return null;
 
   return (
-    <section className="learner-outcomes" aria-labelledby="learner-outcomes-title">
+    <section className="learner-outcomes" aria-labelledby="learner-outcomes-title" onKeyDown={(event) => {
+      if (event.key === "Escape" && selected) {
+        event.preventDefault();
+        closeStory();
+      }
+    }}>
       <div className="learner-outcomes-inner">
         <header className="learner-header">
           <p className="learner-eyebrow">Learner outcomes</p>
@@ -205,17 +395,25 @@ const LearnerOutcomes = ({reviews, stats}) => {
           </p>
         </header>
 
-        <div className="learner-wall">
-          <MetricProof metrics={stats} />
-          <FeaturedCard story={featured} accent={accentFor(featured.name, "teal")} />
+        <div className="learner-stage" ref={stageRef}>
+          <div className="learner-stage-label"><span>{selected ? "Learner spotlight" : "Choose a story — click to see the full journey"}</span><span>01 — {String(visibleStories.length).padStart(2, "0")}</span></div>
+          {/* Keep the original wall mounted so count-up and entry reveals are
+              preserved when the visitor closes an expanded story. */}
+          <div className="learner-wall" hidden={Boolean(selected)}>
+            <MetricProof metrics={stats} />
+            <FeaturedCard story={featured} accent={accentFor(featured.name, "teal")} panelId={panelId} onOpen={openStory} />
 
-          <StaggerGroup className="learner-secondaries" stagger={0.09} amount={0.1}>
-            {secondary.map((story) => (
-              <div key={story.name} className={`learner-secondary-slot learner-secondary-slot--${slotKey(story.name)}`}>
-                <SecondaryCard story={story} accent={accentFor(story.name, "teal")} />
-              </div>
-            ))}
-          </StaggerGroup>
+            <StaggerGroup className="learner-secondaries" stagger={0.09} amount={0.1}>
+              {secondary.map((story) => (
+                <div key={story.key} className="learner-secondary-slot">
+                  <SecondaryCard story={story} accent={accentFor(story.name, "teal")} panelId={panelId} onOpen={openStory} />
+                </div>
+              ))}
+            </StaggerGroup>
+          </div>
+          <div id={panelId} hidden={!selected}>
+            {selected && <StoryDetail key={selected.key} story={selected} stories={visibleStories} panelId={panelId} panelRef={panelRef} onSwitch={switchStory} onClose={closeStory} />}
+          </div>
         </div>
       </div>
     </section>
